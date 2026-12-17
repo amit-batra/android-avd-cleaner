@@ -44,7 +44,7 @@ The AVD directory defaults to `~/.android/avd`, or `$ANDROID_AVD_HOME` if set.
 
 | Step | What it does |
 |------|--------------|
-| **1. Select AVDs** | Lists every AVD with its on-disk size and running state; multi-select with `space`/click, `a`/`c` for all/none. |
+| **1. Select AVDs** | Lists every AVD with its on-disk size and running state; multi-select with `space`/click, `a` for all/none, `i` to invert. |
 | **2. Select parts** | For each chosen AVD, pick which *removable* parts to delete, grouped into **Overlays**, **Snapshots**, **Runtime markers**. |
 | **3. Confirm** | A full before→after summary. Running AVDs require an explicit confirmation before they can be cleaned. |
 | **4. Execute** | Removes the selected parts and prints per-AVD and total freed space. |

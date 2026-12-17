@@ -13,6 +13,7 @@ on Ctrl-C. There is no async wrapper.
 from __future__ import annotations
 
 import questionary
+from prompt_toolkit.styles import Style
 
 from cleanup import perform, print_report
 from discovery import AVD, human_size
@@ -20,16 +21,23 @@ from discovery import AVD, human_size
 GROUP_ORDER = ("Overlays", "Snapshots", "Runtime markers")
 
 # A single shared style so the wizard reads like one app rather than a stack of
-# unrelated prompts.
-STYLE = [
-    ("highlight", "fg:#ffffff bg:#3b78ff"),
-    ("selected", "fg:#3b78ff"),
-    ("pointer", "fg:#3b78ff bold"),
-    ("question", "fg:#e8e8e8 bold"),
-    ("answer", "fg:#8bd3ff"),
-    ("footer", "fg:#888888"),
-    ("header", "fg:#3b78ff bold"),
-]
+# unrelated prompts. Must be a `Style` object (a bare list is forwarded into the
+# merged style set and the renderer then chokes on its missing
+# `invalidation_hash`), and every class name must match prompt_toolkit's
+# `^[a-z0-9.\s_-]*$` rule — bare lowercase, no `class:` prefix, no uppercase. The
+# token names below are the ones questionary's checkbox/InquirerControl actually
+# emit; unemitted tokens (e.g. the old `highlight`/`footer`/`header`) are no-ops.
+STYLE = Style(
+    [
+        ("highlighted", "fg:#ffffff bg:#3b78ff"),
+        ("selected", "fg:#3b78ff"),
+        ("pointer", "fg:#3b78ff bold"),
+        ("question", "fg:#e8e8e8 bold"),
+        ("answer", "fg:#8bd3ff"),
+        ("instruction", "fg:#888888"),
+        ("qmark", "fg:#3b78ff bold"),
+    ]
+)
 
 
 def avd_label(avd: AVD) -> str:
@@ -106,9 +114,8 @@ class Wizard:
         chosen = questionary.checkbox(
             "Which AVDs do you want to clean up?",
             choices=[avd_label(a) for a in ordered],
-            use_shortcuts=True,
             style=STYLE,
-            instruction="(space = toggle, a/c = all/none, enter = confirm)",
+            instruction="(space = toggle, a = all/none, i = invert, enter = confirm)",
             initial_choice=initial or None,
         ).ask()
 
@@ -165,9 +172,8 @@ class Wizard:
             picked = questionary.checkbox(
                 f"  Parts to remove for {avd.name}:",
                 choices=choices,
-                use_shortcuts=True,
                 style=STYLE,
-                instruction="(space = toggle, a/c = all/none, enter = confirm)",
+                instruction="(space = toggle, a = all/none, i = invert, enter = confirm)",
                 initial_choice=initial or None,
             ).ask()
 
@@ -246,9 +252,9 @@ class Wizard:
             choice = questionary.select(
                 f"  Where next?  (you are on step {from_step}: {steps[from_step - 1]})",
                 choices=[
-                    ("Continue →", f"continue:{next_idx}"),
-                    ("Back", f"back:{prev_idx}"),
-                    ("Home menu", "home"),
+                    {"name": "Continue →", "value": f"continue:{next_idx}"},
+                    {"name": "Back", "value": f"back:{prev_idx}"},
+                    {"name": "Home menu", "value": "home"},
                 ],
                 style=STYLE,
             ).ask()

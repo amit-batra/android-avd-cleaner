@@ -68,6 +68,21 @@ After any edit, re-run `pytest` **and** `pyflakes`; both must be clean. A green
 that has bitten this repo (an `initial` computed but never passed to a prompt is a
 real back-nav bug, not just a lint nit).
 
+**The prompt layer is only exercised by a real TTY.** The test suite
+monkeypatches questionary, so a kwarg questionary rejects at runtime (e.g. the
+`use_shortcuts` flag that was removed in 2.x — it crashed `main.py` on first
+launch) can never surface in `pytest`, and `--list` mode touches no prompt at all.
+After changing any `questionary.*` call, smoke-test the real interactive run
+(`./.venv/bin/python main.py`, ideally scripted through a pseudo-TTY) and check the
+call against the installed library's signature — the version-pinned prompt bindings
+are the source of truth, not memory. Two such crashes have shipped: a bare-list
+`STYLE` (prompt_toolkit's `merge_styles` forwards it into the renderer, which then
+chokes on its missing `invalidation_hash` — `style=` must be a `Style` object, and
+every class name must match `^[a-z0-9.\s_-]*$`), and `select` choices passed as
+`(label, value)` tuples (questionary 2.1.1's `Choice.build` accepts `str` / `Choice`
+/ `dict` only — `{"name": ..., "value": ...}` — and the monkeypatched suite never
+constructs a real `InquirerControl`, so the crash is invisible to it).
+
 ## Test conventions
 
 - **Tests must never touch a real `~/.android/avd`.** Build fake AVDs with

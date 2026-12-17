@@ -107,6 +107,14 @@ class PromptController:
         return item
 
 
+def _choice_value(choice):
+    """The returned value of a navigation choice, whether it is a questionary
+    dict (`{"name": ..., "value": ...}`) or a legacy `(label, value)` tuple."""
+    if isinstance(choice, dict):
+        return choice.get("value")
+    return choice[1]
+
+
 def nav_continue_back():
     """A navigation answer that keeps pressing 'Continue →' through every menu.
 
@@ -114,7 +122,8 @@ def nav_continue_back():
     target, so a run marches 1 -> 2 -> 3 -> 4 with no edits.
     """
     def pick(choices, kw):
-        for label, value in choices:
+        for choice in choices:
+            value = _choice_value(choice)
             if value.startswith("continue:"):
                 return value
         raise AssertionError(f"no continue target in {choices}")
