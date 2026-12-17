@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import questionary
 from prompt_toolkit.styles import Style
+from questionary.prompts.common import Separator
 
 from cleanup import perform, print_report
 from discovery import AVD, human_size
@@ -157,10 +158,11 @@ class Wizard:
                 grouped.append((group, parts))
 
             label_to_key: dict[str, str] = {}
-            choices: list[str] = []
+            choices: list = []
             for group, parts in grouped:
-                # Visual separator; not selectable because it is absent from label_to_key.
-                choices.append(f"── {group} ──")
+                # A questionary Separator: rendered as a divider but skipped by the
+                # pointer and the a/i bindings, so the header is not selectable.
+                choices.append(Separator(f"── {group} ──"))
                 for p in parts:
                     label = part_label(avd, p.key)
                     label_to_key[label] = p.key
@@ -179,7 +181,7 @@ class Wizard:
 
             if picked is None:
                 raise KeyboardInterrupt()
-            # The "── group ──" separators are not keys and are ignored.
+            # Separator objects carry no key, so they are ignored here.
             keys = {label_to_key[c] for c in picked if c in label_to_key}
             self.part_selections[name] = keys
 

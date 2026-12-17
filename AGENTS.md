@@ -45,8 +45,10 @@ per-run markers) while always preserving the AVD *definition* so it still boots.
   **Continue** round-trip does not wipe the selection. `PromptController` answers
   are a *list served in order*; a callable answer is **sticky** (reused for every
   prompt of that type, so one `nav_continue_back()` drives unbounded menus).
-- **The `── group ──` separators in step 2 are not selectable** — they are absent
-  from `label_to_key`, so a "picked" separator is ignored, not a key.
+- **The `── group ──` separators in step 2 are not selectable** — they are
+  questionary `Separator` objects, which the pointer and the `a`/`i` bindings skip
+  automatically. A "picked" separator therefore carries no key and is ignored by
+  `label_to_key`.
 
 ## Commands
 
