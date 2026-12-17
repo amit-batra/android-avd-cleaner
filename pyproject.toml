@@ -1,0 +1,23 @@
+[project]
+name = "android-avd-cleaner"
+version = "0.1.0"
+description = "A TUI wizard for reclaiming disk space from Android AVDs."
+requires-python = ">=3.10"
+dependencies = ["questionary>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+avd-cleaner = "main:main"
+
+# The repo is a flat layout of top-level modules (discovery, cleanup, wizard,
+# main), so tell pytest where to find them and where the tests live.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

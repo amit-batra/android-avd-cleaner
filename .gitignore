@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# pytest
+.pytest_cache/
+
+# test scratch dirs
+/tmp/
+
+# OS
+.DS_Store
